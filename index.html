@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Canecas da Si | Canecas Personalizadas do Seu Jeito</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Nunito', 'sans-serif'] },
+          colors: {
+            amo: {
+              pink: '#e91e63',
+              pinkDark: '#c2185b',
+              purple: '#7b1fa2',
+              purpleDark: '#5e1480',
+              bg: '#f5f5f5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .hide-scroll::-webkit-scrollbar { display: none; }
+    .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .hover-menu-wrap:hover > .hover-menu-panel,
+    .hover-menu-wrap.open > .hover-menu-panel {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body class="bg-amo-bg text-gray-800 font-sans antialiased">
+
+  <!-- CABEÇALHO E BARRA DE CATEGORIAS -->
+  <header class="sticky top-0 z-40 shadow-md">
+    <div class="bg-amo-purple text-white">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+
+        <!-- LOGOTIPO NO TOPO DO CABEÇALHO -->
+        <a href="index.html" onclick="resetarBusca(); return false;"
+           class="flex items-center gap-3 shrink-0 group">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white p-0.5 shadow-md ring-2 ring-pink-300/70 overflow-hidden shrink-0 group-hover:scale-105 transition">
+            <img src="logo.webp"
+                 alt="Canecas da Si"
+                 class="w-full h-full object-cover rounded-full" />
+          </div>
+          <div class="leading-tight">
+            <span class="text-xl sm:text-2xl font-black tracking-tight text-white block">
+              Canecas <span class="text-pink-200">da Si</span>
+            </span>
+            <span class="text-[10px] font-bold text-purple-200 uppercase tracking-widest">
+              Canecas Personalizadas
+            </span>
+          </div>
+        </a>
+
+        <!-- BARRA DE BUSCA -->
+        <div class="order-3 lg:order-2 w-full lg:flex-1 lg:max-w-xl">
+          <div class="relative flex items-center">
+            <input id="input-busca" type="text" oninput="buscarProdutos(this.value)"
+                   placeholder="Digite o que você procura"
+                   class="w-full bg-white text-gray-800 placeholder-gray-400 rounded-full py-2.5 pl-5 pr-12 text-sm outline-none shadow-xs focus:ring-2 focus:ring-pink-300" />
+            <button onclick="buscarProdutos(document.getElementById('input-busca').value)" aria-label="Buscar"
+                    class="absolute right-2.5 text-gray-500 hover:text-amo-purple p-1.5 cursor-pointer">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- ATENDIMENTO, CONTA E CARRINHO -->
+        <div class="order-2 lg:order-3 flex items-center gap-3 sm:gap-5">
+          <div class="relative hover-menu-wrap" onmouseleave="this.classList.remove('open')">
+            <button type="button" onclick="alternarMenu(this)"
+                    class="flex items-center gap-2 py-1.5 px-2 rounded-lg hover:bg-white/10 transition cursor-pointer">
+              <svg class="w-6 h-6 text-white shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+              </svg>
+              <div class="hidden sm:block leading-tight text-left">
+                <span class="text-xs font-extrabold block">Central de</span>
+                <span class="text-xs font-bold text-purple-100">Atendimento ⌄</span>
+              </div>
+            </button>
+            <div class="hover-menu-panel opacity-0 invisible translate-y-1 pointer-events-none transition-all duration-150 absolute right-0 top-full pt-1.5 w-60 z-50">
+              <div class="bg-white text-gray-800 rounded-xl shadow-2xl border border-gray-100 py-2 text-xs font-bold">
+                <a href="https://wa.me/5542999999999?text=Ol%C3%A1%20Si!%20Vim%20pelo%20site%20Canecas%20da%20Si." target="_blank"
+                   class="px-4 py-2.5 hover:bg-pink-50 hover:text-amo-pink flex items-center gap-2.5 transition">
+                  <span>💬</span>
+                  <span>WhatsApp Atendimento</span>
+                </a>
+                <a href="#como-funciona" class="px-4 py-2.5 hover:bg-pink-50 hover:text-amo-pink flex items-center gap-2.5 transition">
+                  <span>🎨</span>
+                  <span>Como enviar foto / arte</span>
+                </a>
+                <a href="#central" class="px-4 py-2.5 hover:bg-pink-50 hover:text-amo-pink flex items-center gap-2.5 transition">
+                  <span>📦</span>
+                  <span>Prazos e envios</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="relative hover-menu-wrap" onmouseleave="this.classList.remove('open')">
+            <button type="button" onclick="alternarMenu(this)"
+                    class="flex items-center gap-2 py-1.5 px-2 rounded-lg hover:bg-white/10 transition cursor-pointer">
+              <div class="w-7 h-7 rounded-full border border-white/80 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+              </div>
+              <div class="hidden sm:block leading-tight text-left">
+                <span id="saudacao-header" class="text-[11px] text-purple-100 block">Bem-vindo(a)</span>
+                <span class="text-xs font-extrabold">Entrar ou Cadastrar ⌄</span>
+              </div>
+            </button>
+            <div class="hover-menu-panel opacity-0 invisible translate-y-1 pointer-events-none transition-all duration-150 absolute right-0 top-full pt-1.5 w-56 z-50">
+              <div class="bg-white text-gray-800 rounded-xl shadow-2xl border border-gray-100 py-2 text-xs font-bold">
+                <a href="conta.html"
+                   class="w-full px-4 py-2.5 hover:bg-pink-50 hover:text-amo-pink flex items-center gap-2.5 transition text-left">
+                  <span>👤</span>
+                  <span>Minha Conta</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="abrirCarrinho()" aria-label="Abrir carrinho"
+                  class="relative flex items-center py-1.5 px-2 rounded-lg hover:bg-white/10 transition cursor-pointer">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+            </svg>
+            <span id="badge-carrinho"
+                  class="bg-amo-pink text-white text-[11px] font-black min-w-5 h-5 px-1 rounded-full flex items-center justify-center -ml-1 -mt-3 shadow-xs">
+              0
+            </span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- BARRA DE CATEGORIAS -->
+    <nav class="bg-white border-b border-gray-200 text-[13px] font-semibold text-gray-600 relative">
+      <div class="max-w-7xl mx-auto px-4 flex items-center justify-between gap-4 py-2.5">
+        <div class="flex items-center gap-6 overflow-x-auto hide-scroll whitespace-nowrap">
+
+          <div class="relative hover-menu-wrap shrink-0" onmouseleave="this.classList.remove('open')">
+            <button type="button" onclick="alternarMenu(this)"
+                    class="hover:text-amo-purple transition flex items-center gap-1.5 cursor-pointer py-0.5">
+              <span class="text-sm leading-none">☰</span>
+              <span>Todas as categorias ⌄</span>
+            </button>
+            <div class="hover-menu-panel opacity-0 invisible translate-y-1 pointer-events-none transition-all duration-150 fixed left-0 right-0 top-[116px] z-50 px-4">
+              <div class="max-w-7xl mx-auto bg-white text-gray-700 rounded-md shadow-2xl border border-gray-200 p-6">
+                <div id="menu-categorias-dinamico" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 text-xs font-bold text-gray-700"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CATEGORIAS RÁPIDAS SINCRONIZADAS COM O BANCO -->
+          <div id="barra-categorias-dinamica" class="flex items-center gap-6"></div>
+
+        </div>
+
+        <button type="button" onclick="filtrarPorCategoria('todas')"
+                class="bg-amo-pink hover:bg-amo-pinkDark text-white font-extrabold text-[11px] px-4 py-1.5 rounded-md uppercase tracking-wider transition cursor-pointer shrink-0">
+          DESTAQUE
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- HERO BANNER -->
+  <section class="relative overflow-hidden bg-gradient-to-r from-[#5a0812] via-[#8e1222] to-[#3d040c] text-white">
+    <div class="max-w-7xl mx-auto px-4 py-10 md:py-14 grid md:grid-cols-12 gap-8 items-center">
+      <div class="md:col-span-7 space-y-4 text-center md:text-left">
+        <span class="inline-block bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-extrabold uppercase tracking-wider px-3.5 py-1 rounded-full">
+          Promoção Especial • Cerâmica Resinada AAA
+        </span>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black leading-tight">
+          Canecas Personalizadas <span class="text-amber-300">do Seu Jeito</span> com Amor e Carinho
+        </h1>
+        <p class="text-sm sm:text-base text-red-100 max-w-xl mx-auto md:mx-0">
+          Personalizadas com carinho • Ideais para presentear • Enviamos prévia da arte antes de produzir.
+        </p>
+        <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-2">
+          <button onclick="document.getElementById('vitrine-principal').scrollIntoView({ behavior: 'smooth' })"
+                  class="bg-amo-pink hover:bg-amo-pinkDark text-white font-extrabold text-sm px-6 py-3 rounded-xl shadow-lg transition cursor-pointer">
+            Ver Canecas Personalizadas
+          </button>
+          <a href="conta.html"
+             class="bg-white/15 hover:bg-white/25 border border-white/30 text-white font-extrabold text-sm px-5 py-3 rounded-xl transition">
+            Minha Conta
+          </a>
+        </div>
+      </div>
+
+      <div class="md:col-span-5 flex justify-center">
+        <div class="relative w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-white/10 border border-white/20 p-4 flex items-center justify-center shadow-2xl">
+          <img src="logo.webp" alt="Logo Canecas da Si"
+               class="w-full h-full object-cover rounded-full bg-white p-1 shadow-xl" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAIXA DE DESTAQUES LOGO ABAIXO DO BANNER -->
+  <section class="bg-white border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 py-4 grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs sm:text-sm">
+      <div class="flex items-center gap-3">
+        <span class="w-10 h-10 rounded-xl bg-purple-50 text-amo-purple flex items-center justify-center font-black text-lg shrink-0">🚚</span>
+        <div class="leading-tight">
+          <p class="font-black text-amo-purple">Do Oiapoque ao Chuí</p>
+          <p class="text-gray-500 text-xs font-semibold">Entregas em Todo Brasil</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="w-10 h-10 rounded-xl bg-purple-50 text-amo-purple flex items-center justify-center font-black text-lg shrink-0">💳</span>
+        <div class="leading-tight">
+          <p class="font-black text-amo-purple">Parcelamento</p>
+          <p class="text-gray-500 text-xs font-semibold">Em até 3x sem juros</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="w-10 h-10 rounded-xl bg-purple-50 text-amo-purple flex items-center justify-center font-black text-lg shrink-0">❖</span>
+        <div class="leading-tight">
+          <p class="font-black text-amo-purple">Ganhe Desconto</p>
+          <p class="text-gray-500 text-xs font-semibold">10% OFF pagando com PIX</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="w-10 h-10 rounded-xl bg-purple-50 text-amo-purple flex items-center justify-center font-black text-lg shrink-0">🔒</span>
+        <div class="leading-tight">
+          <p class="font-black text-amo-purple">Segurança</p>
+          <p class="text-gray-500 text-xs font-semibold">Loja com SSL de proteção</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VITRINES PRINCIPAIS -->
+  <main id="vitrine-principal" class="max-w-7xl mx-auto px-4 py-8 space-y-12">
+
+    <div id="barra-filtro-ativo" class="hidden bg-white border border-pink-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <p id="texto-filtro-ativo" class="text-sm font-extrabold text-gray-800"></p>
+      <button onclick="resetarBusca()" class="text-xs font-extrabold text-amo-pink hover:underline cursor-pointer">
+        Limpar filtro / ver todas
+      </button>
+    </div>
+
+    <section id="sec-mais-vendidos">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl sm:text-2xl font-black text-gray-900">Mais Vendidos</h2>
+      </div>
+      <div id="grid-mais-vendidos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </section>
+
+    <section id="sec-destaques">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl sm:text-2xl font-black text-gray-900">Destaques & Presentes</h2>
+      </div>
+      <div id="grid-destaques" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </section>
+
+    <section id="sec-spotify">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-xl sm:text-2xl font-black text-gray-900">Caneca com Música Spotify</h2>
+      </div>
+      <div id="grid-spotify" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </section>
+
+    <!-- COMO FUNCIONA -->
+    <section id="como-funciona" class="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-2xs">
+      <h2 class="text-xl sm:text-2xl font-black text-gray-900 mb-6 text-center">Como Funciona a Personalização</h2>
+      <div class="grid sm:grid-cols-3 gap-6 text-center">
+        <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
+          <div class="w-10 h-10 rounded-full bg-amo-pink text-white font-black flex items-center justify-center mx-auto mb-3">1</div>
+          <h3 class="font-extrabold text-gray-900 mb-1">Escolha a Caneca</h3>
+          <p class="text-xs text-gray-600">Selecione o modelo, cor da alça/interior ou caneca mágica e escreva sua ideia.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
+          <div class="w-10 h-10 rounded-full bg-amo-purple text-white font-black flex items-center justify-center mx-auto mb-3">2</div>
+          <h3 class="font-extrabold text-gray-900 mb-1">Aprove a Prévia</h3>
+          <p class="text-xs text-gray-600">Montamos a arte com suas fotos, nomes ou música e mandamos no WhatsApp.</p>
+        </div>
+        <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
+          <div class="w-10 h-10 rounded-full bg-amo-pink text-white font-black flex items-center justify-center mx-auto mb-3">3</div>
+          <h3 class="font-extrabold text-gray-900 mb-1">Produção e Envio</h3>
+          <p class="text-xs text-gray-600">Após sua aprovação, estampamos em alta definição e embalamos com segurança.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- AVALIAÇÕES DE CLIENTES -->
+    <section id="central" class="bg-white rounded-2xl border border-gray-200 p-6 sm:p-8 shadow-2xs">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-xl font-black text-gray-900">Avaliações de Clientes</h2>
+          <p class="text-xs text-gray-500">Quem já encomendou canecas personalizadas com a Si</p>
+        </div>
+      </div>
+
+      <div id="lista-avaliacoes-gerais" class="grid md:grid-cols-3 gap-4 mb-6"></div>
+
+      <form onsubmit="adicionarAvaliacaoGeral(event)" class="bg-gray-50 border border-gray-200 rounded-xl p-4 grid sm:grid-cols-4 gap-3 text-xs">
+        <input id="rev-geral-autor" type="text" required placeholder="Seu nome"
+               class="border border-gray-300 rounded-lg px-3 py-2 bg-white outline-none focus:border-amo-pink" />
+        <select id="rev-geral-nota" class="border border-gray-300 rounded-lg px-3 py-2 bg-white outline-none focus:border-amo-pink">
+          <option value="5">★★★★★ (5 estrelas)</option>
+          <option value="4">★★★★☆ (4 estrelas)</option>
+        </select>
+        <input id="rev-geral-texto" type="text" required placeholder="Conte como ficou sua caneca..."
+               class="sm:col-span-2 border border-gray-300 rounded-lg px-3 py-2 bg-white outline-none focus:border-amo-pink" />
+        <button type="submit" class="sm:col-span-4 bg-amo-purple hover:bg-amo-purpleDark text-white font-extrabold py-2.5 rounded-lg transition cursor-pointer">
+          Publicar Avaliação
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <!-- RODAPÉ -->
+  <footer class="bg-gray-900 text-gray-300 mt-10">
+    <div class="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 text-xs">
+      <div>
+        <span class="text-2xl font-black text-white block mb-3">
+          Canecas <span class="text-pink-400">da Si</span>
+        </span>
+        <p class="leading-relaxed text-gray-400 mb-4">
+          Canecas personalizadas de cerâmica alto brilho, mágicas, coloridas e temáticas feitas com carinho para todas as ocasiões.
+        </p>
+        <p class="text-gray-300 font-semibold">
+          Horário: Seg a Sex das 8h às 18h | Sáb das 8h às 12h
+        </p>
+      </div>
+
+      <div>
+        <p class="text-white font-black uppercase tracking-wider mb-3">Categorias Populares</p>
+        <ul id="rodape-categorias-dinamico" class="space-y-2 text-gray-400"></ul>
+      </div>
+
+      <div>
+        <p class="text-white font-black uppercase tracking-wider mb-3">Central de Atendimento</p>
+        <ul class="space-y-2 text-gray-400">
+          <li>💬 WhatsApp Vendas: (42) 99999-9999</li>
+          <li>🎨 Arte Digital: Enviamos prévia grátis antes de estampar</li>
+          <li>📦 Embalagem: Caixinha individual reforçada</li>
+          <li>🎁 Corporativo: Descontos para kits e empresas</li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="text-white font-black uppercase tracking-wider mb-3">Formas de Pagamento</p>
+        <div class="flex flex-wrap gap-2 mb-4">
+          <span class="bg-green-600 text-white font-extrabold px-3 py-1.5 rounded-md">PIX (10% OFF)</span>
+          <span class="bg-gray-800 border border-gray-700 text-gray-200 font-bold px-3 py-1.5 rounded-md">Cartão até 3x</span>
+          <span class="bg-gray-800 border border-gray-700 text-gray-200 font-bold px-3 py-1.5 rounded-md">Dinheiro</span>
+        </div>
+        <p class="text-gray-400 text-[11px] flex items-center gap-1.5">
+          <span>🔒</span>
+          <span>Site protegido com certificado SSL.</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="bg-gray-950 border-t border-gray-800 py-3.5 px-4 text-center text-[11px] text-gray-500 flex flex-wrap items-center justify-center gap-3">
+      <span>© <span id="ano-atual"></span> Canecas da Si — Todos os direitos reservados.</span>
+      <span class="text-gray-700">•</span>
+      <a href="admin.html" class="text-gray-600 hover:text-gray-400 transition">Admin</a>
+    </div>
+  </footer>
+
+  <!-- MODAL DETALHE E PERSONALIZAÇÃO -->
+  <div id="modal-produto" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+       onclick="if(event.target===this) fecharModalProduto()">
+    <div class="bg-white w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl shadow-2xl relative">
+      <button onclick="fecharModalProduto()" aria-label="Fechar"
+              class="sticky top-3 float-right mr-3 mt-3 z-20 w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-black flex items-center justify-center cursor-pointer">
+        ✕
+      </button>
+
+      <div class="grid md:grid-cols-12 gap-6 p-5 sm:p-7">
+        <div class="md:col-span-6 space-y-3">
+          <div class="aspect-square rounded-xl overflow-hidden bg-gray-100 border border-gray-200">
+            <img id="modal-img-principal" src="" alt="" class="w-full h-full object-cover" />
+          </div>
+          <div id="modal-thumbs" class="flex gap-2 overflow-x-auto pb-1"></div>
+        </div>
+
+        <div class="md:col-span-6 space-y-4">
+          <div class="flex items-center justify-between text-xs text-gray-400 font-bold">
+            <span id="modal-categoria-badge" class="bg-pink-50 text-amo-pink px-2.5 py-1 rounded-full font-extrabold"></span>
+            <span id="modal-sku"></span>
+          </div>
+
+          <h2 id="modal-titulo" class="text-xl sm:text-2xl font-black text-gray-900 leading-snug"></h2>
+          <p id="modal-descricao" class="text-xs sm:text-sm text-gray-600 leading-relaxed"></p>
+
+          <div class="bg-gray-50 border border-gray-200 rounded-xl p-4">
+            <p class="text-2xl font-black text-green-600">
+              <span id="modal-preco-pix"></span>
+              <span class="text-xs font-extrabold uppercase bg-green-100 text-green-700 px-2 py-0.5 rounded ml-1">no PIX (10% OFF)</span>
+            </p>
+            <p class="text-xs text-gray-500 mt-1">
+              ou <span id="modal-preco-cartao" class="font-bold text-gray-700"></span> em até <span id="modal-parcelas"></span>x sem juros
+            </p>
+          </div>
+
+          <div class="space-y-3 pt-1">
+            <div>
+              <label class="block text-xs font-extrabold text-gray-800 mb-1">
+                Como você quer personalizar? (nomes, frases, música, detalhes)
+              </label>
+              <textarea id="modal-personalizacao" rows="2"
+                        placeholder="Ex: Colocar foto do casal na frente e a frase 'Te amo pra sempre' atrás..."
+                        class="w-full border border-gray-300 focus:border-amo-pink rounded-xl p-2.5 text-xs sm:text-sm outline-none"></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-extrabold text-gray-800 mb-1">
+                Anexar foto ou arte de referência (opcional)
+              </label>
+              <input id="modal-arquivo" type="file" accept="image/*"
+                     class="block w-full text-xs text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-extrabold file:bg-purple-50 file:text-amo-purple hover:file:bg-purple-100 cursor-pointer" />
+            </div>
+
+            <div class="flex items-center gap-3 pt-1">
+              <div class="flex items-center border border-gray-300 rounded-xl overflow-hidden">
+                <button type="button" onclick="alterarQtdModal(-1)" class="px-3 py-2 font-black text-gray-700 hover:bg-gray-100 cursor-pointer">−</button>
+                <span id="modal-qtd" class="px-3.5 py-2 text-sm font-black">1</span>
+                <button type="button" onclick="alterarQtdModal(1)" class="px-3 py-2 font-black text-gray-700 hover:bg-gray-100 cursor-pointer">+</button>
+              </div>
+
+              <button type="button" onclick="adicionarAoCarrinhoDoModal()"
+                      class="flex-1 bg-amo-pink hover:bg-amo-pinkDark text-white font-black text-sm py-2.5 px-4 rounded-xl shadow-md transition cursor-pointer">
+                Adicionar ao Carrinho
+              </button>
+            </div>
+
+            <button type="button" onclick="pedirDoModalWhatsApp()"
+                    class="w-full bg-green-600 hover:bg-green-700 text-white font-extrabold text-xs sm:text-sm py-2.5 rounded-xl transition cursor-pointer">
+              Pedir Agora pelo WhatsApp
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAVETA DO CARRINHO -->
+  <div id="drawer-carrinho" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs justify-end"
+       onclick="if(event.target===this) fecharCarrinho()">
+    <div class="bg-white w-full max-w-md h-full flex flex-col justify-between shadow-2xl">
+      <div class="p-4 border-b border-gray-200 flex items-center justify-between bg-amo-purple text-white">
+        <h3 class="font-black text-base">Seu Carrinho (<span id="carrinho-qtd-topo">0</span>)</h3>
+        <button onclick="fecharCarrinho()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-black cursor-pointer">✕</button>
+      </div>
+
+      <div id="carrinho-itens" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+
+      <div class="p-4 border-t border-gray-200 bg-gray-50 space-y-3">
+        <div class="flex gap-2">
+          <input id="input-cep" type="text" maxlength="9" placeholder="Digite seu CEP (ex: 84400-000)"
+                 class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-xs bg-white outline-none focus:border-amo-purple" />
+          <button type="button" onclick="calcularFrete()"
+                  class="bg-gray-800 hover:bg-gray-900 text-white text-xs font-extrabold px-3.5 py-2 rounded-lg cursor-pointer">
+            Frete
+          </button>
+        </div>
+        <p id="texto-frete" class="text-xs font-bold text-gray-600 hidden"></p>
+
+        <div class="space-y-1 text-xs">
+          <div class="flex justify-between text-gray-600">
+            <span>Total no Cartão:</span>
+            <span id="carrinho-total-cartao" class="font-extrabold text-gray-800">R$ 0,00</span>
+          </div>
+          <div class="flex justify-between text-sm font-black text-green-600">
+            <span>Total no PIX (10% OFF):</span>
+            <span id="carrinho-total-pix">R$ 0,00</span>
+          </div>
+        </div>
+
+        <button type="button" onclick="finalizarPedidoWhatsApp()"
+                class="w-full bg-green-600 hover:bg-green-700 text-white font-black text-sm py-3 rounded-xl shadow-md transition cursor-pointer">
+          Finalizar Pedido no WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WHATSAPP_SI = "5542999999999";
+    const SUPABASE_URL = "https://scsezqrzbgzkydtjpstp.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_-HPvmX8xsVY578T2kmpMew_xUXZdxgA";
+
+    const supabaseClient =
+      window.supabase && SUPABASE_URL && SUPABASE_KEY
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+        : null;
+
+    let categorias = [];
+    let produtos = [];
+    let avaliacoesGerais = [];
+
+    let carrinho = [];
+    let produtoAtual = null;
+    let qtdModal = 1;
+    let valorFrete = 0;
+
+    document.getElementById("ano-atual").textContent = new Date().getFullYear();
+
+    const previewCliente = localStorage.getItem("canecas_cliente_preview");
+    if (previewCliente) {
+      try {
+        const dados = JSON.parse(previewCliente);
+        if (dados?.nome) {
+          document.getElementById("saudacao-header").textContent = `Olá, ${dados.nome.split(" ")[0]}`;
+        }
+      } catch (_) {}
+    }
+
+    function formatarMoeda(valor) {
+      return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function alternarMenu(btn) {
+      const wrap = btn.closest(".hover-menu-wrap");
+      const jaAberto = wrap.classList.contains("open");
+      document.querySelectorAll(".hover-menu-wrap").forEach(w => w.classList.remove("open"));
+      if (!jaAberto) wrap.classList.add("open");
+    }
+
+    function renderizarCategoriasUI() {
+      const menuEl = document.getElementById("menu-categorias-dinamico");
+      const barraEl = document.getElementById("barra-categorias-dinamica");
+      const rodapeEl = document.getElementById("rodape-categorias-dinamico");
+
+      if (!categorias.length) {
+        if (menuEl) menuEl.innerHTML = `<p class="col-span-full text-xs text-gray-400 py-2">Nenhuma categoria cadastrada no momento.</p>`;
+        if (barraEl) barraEl.innerHTML = `<span class="text-xs text-gray-400">Sem categorias ativas</span>`;
+        if (rodapeEl) rodapeEl.innerHTML = `<li class="text-gray-500">Nenhuma categoria cadastrada</li>`;
+        return;
+      }
+
+      if (menuEl) {
+        menuEl.innerHTML = categorias.map(c => `
+          <button type="button" onclick="filtrarPorCategoria('${c.slug}')"
+                  class="block hover:text-amo-purple text-left cursor-pointer py-1">
+            ${c.nome}
+          </button>
+        `).join("");
+      }
+
+      if (barraEl) {
+        barraEl.innerHTML = categorias.slice(0, 5).map(c => `
+          <button type="button" onclick="filtrarPorCategoria('${c.slug}')"
+                  class="hover:text-amo-purple transition cursor-pointer py-0.5 shrink-0">
+            ${c.nome}
+          </button>
+        `).join("");
+      }
+
+      if (rodapeEl) {
+        rodapeEl.innerHTML = categorias.slice(0, 5).map(c => `
+          <li>
+            <button type="button" onclick="filtrarPorCategoria('${c.slug}')"
+                    class="hover:text-white transition cursor-pointer text-left">
+              ${c.nome}
+            </button>
+          </li>
+        `).join("");
+      }
+    }
+
+    function normalizarProdutoBanco(row) {
+      const catObj = categorias.find(c => c.slug === row.categoria_slug);
+      return {
+        id: row.id,
+        sku: row.sku,
+        nome: row.nome,
+        categoriaLabel: catObj ? catObj.nome : row.categoria_slug,
+        secao: row.secao || "mais-vendidos",
+        categoria: row.categoria_slug,
+        preco: Number(row.preco || 0),
+        parcelas: Number(row.parcelas || 2),
+        descricaoCompleta: row.descricao || "",
+        imagem: row.imagem_url,
+        galeria: Array.isArray(row.galeria) && row.galeria.length ? row.galeria : [row.imagem_url]
+      };
+    }
+
+    async function sincronizarSessaoHeader() {
+      if (!supabaseClient) return;
+      try {
+        const { data } = await supabaseClient.auth.getSession();
+        const user = data?.session?.user;
+        if (!user) return;
+
+        const { data: perfil } = await supabaseClient
+          .from("perfis")
+          .select("nome")
+          .eq("id", user.id)
+          .maybeSingle();
+
+        const nome =
+          perfil?.nome ||
+          user.user_metadata?.full_name ||
+          user.email?.split("@")[0];
+
+        if (nome) {
+          document.getElementById("saudacao-header").textContent = `Olá, ${nome.split(" ")[0]}`;
+        }
+      } catch (_) {}
+    }
+
+    async function carregarDadosSupabase() {
+      if (!supabaseClient) return;
+
+      try {
+        const [
+          { data: catsData, error: catsErr },
+          { data: prodsData, error: prodsErr },
+          { data: avsData, error: avsErr }
+        ] = await Promise.all([
+          supabaseClient.from("categorias").select("*").eq("ativo", true).order("ordem", { ascending: true }),
+          supabaseClient.from("produtos").select("*").eq("ativo", true).order("id", { ascending: true }),
+          supabaseClient.from("avaliacoes").select("*").eq("aprovado", true).order("id", { ascending: false })
+        ]);
+
+        if (!catsErr && Array.isArray(catsData)) {
+          categorias = catsData;
+          renderizarCategoriasUI();
+        }
+
+        if (!prodsErr && Array.isArray(prodsData)) {
+          produtos = prodsData.map(normalizarProdutoBanco);
+          renderizarVitrines(produtos);
+        }
+
+        if (!avsErr && Array.isArray(avsData)) {
+          avaliacoesGerais = avsData;
+          renderizarAvaliacoesGerais();
+        }
+      } catch (err) {
+        console.warn("Falha ao buscar dados no Supabase:", err);
+      }
+    }
+
+    function criarCardProduto(prod) {
+      const precoPix = prod.preco * 0.9;
+      const parcelaValor = prod.preco / (prod.parcelas || 2);
+
+      return `
+        <article class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-2xs hover:shadow-lg transition flex flex-col justify-between group">
+          <div>
+            <div onclick="abrirModalProduto(${prod.id})" class="aspect-square bg-gray-100 overflow-hidden cursor-pointer relative">
+              <img src="${prod.imagem}" alt="${prod.nome}"
+                   class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur-xs text-amo-purple text-[10px] font-black px-2.5 py-1 rounded-full shadow-2xs">
+                ${prod.categoriaLabel}
+              </span>
+            </div>
+            <div class="p-4">
+              <h3 onclick="abrirModalProduto(${prod.id})"
+                  class="font-extrabold text-sm text-gray-900 line-clamp-2 hover:text-amo-purple cursor-pointer leading-snug">
+                ${prod.nome}
+              </h3>
+              <div class="mt-3">
+                <p class="text-lg font-black text-green-600">
+                  ${formatarMoeda(precoPix)} <span class="text-[11px] font-extrabold uppercase">no PIX</span>
+                </p>
+                <p class="text-[11px] text-gray-500">
+                  ${formatarMoeda(prod.preco)} (${prod.parcelas || 2}x de ${formatarMoeda(parcelaValor)} sem juros)
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="px-4 pb-4 pt-1 flex gap-2">
+            <button onclick="abrirModalProduto(${prod.id})"
+                    class="w-full bg-amo-pink hover:bg-amo-pinkDark text-white font-extrabold text-xs py-2.5 rounded-xl transition cursor-pointer">
+              Personalizar e Comprar
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderizarVitrines(lista = produtos) {
+      const maisVendidos = lista.filter(p => p.secao === "mais-vendidos");
+      const destaques = lista.filter(p => p.secao === "destaques");
+      const spotify = lista.filter(p => p.secao === "spotify" || p.categoria === "spotify");
+
+      document.getElementById("grid-mais-vendidos").innerHTML = maisVendidos.length
+        ? maisVendidos.map(criarCardProduto).join("")
+        : `<p class="col-span-full text-xs text-gray-400 py-4">Nenhuma caneca cadastrada nesta seção no momento.</p>`;
+
+      document.getElementById("grid-destaques").innerHTML = destaques.length
+        ? destaques.map(criarCardProduto).join("")
+        : `<p class="col-span-full text-xs text-gray-400 py-4">Nenhuma caneca em destaque no momento.</p>`;
+
+      document.getElementById("grid-spotify").innerHTML = spotify.length
+        ? spotify.map(criarCardProduto).join("")
+        : `<p class="col-span-full text-xs text-gray-400 py-4">Nenhuma caneca Spotify cadastrada no momento.</p>`;
+    }
+
+    function buscarProdutos(termo) {
+      const q = (termo || "").trim().toLowerCase();
+      const barra = document.getElementById("barra-filtro-ativo");
+      const texto = document.getElementById("texto-filtro-ativo");
+
+      if (!q) {
+        barra.classList.add("hidden");
+        renderizarVitrines(produtos);
+        return;
+      }
+
+      const filtrados = produtos.filter(p =>
+        p.nome.toLowerCase().includes(q) ||
+        p.categoriaLabel.toLowerCase().includes(q) ||
+        p.descricaoCompleta.toLowerCase().includes(q)
+      );
+
+      barra.classList.remove("hidden");
+      texto.textContent = `Resultados para "${termo}" (${filtrados.length})`;
+      document.getElementById("grid-mais-vendidos").innerHTML = filtrados.length
+        ? filtrados.map(criarCardProduto).join("")
+        : `<p class="col-span-full text-center text-sm text-gray-500 py-8">Nenhuma caneca encontrada para "${termo}".</p>`;
+    }
+
+    function filtrarPorCategoria(cat) {
+      const barra = document.getElementById("barra-filtro-ativo");
+      const texto = document.getElementById("texto-filtro-ativo");
+      document.querySelectorAll(".hover-menu-wrap").forEach(w => w.classList.remove("open"));
+
+      if (cat === "todas") {
+        resetarBusca();
+        return;
+      }
+
+      const filtrados = produtos.filter(p => p.categoria === cat || p.secao === cat);
+      const catObj = categorias.find(c => c.slug === cat);
+      barra.classList.remove("hidden");
+      texto.textContent = `Categoria selecionada: ${catObj ? catObj.nome : cat} (${filtrados.length})`;
+      document.getElementById("grid-mais-vendidos").innerHTML = filtrados.length
+        ? filtrados.map(criarCardProduto).join("")
+        : `<p class="col-span-full text-center text-sm text-gray-500 py-8">Nenhuma caneca nesta categoria no momento.</p>`;
+      document.getElementById("vitrine-principal").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function resetarBusca() {
+      document.getElementById("input-busca").value = "";
+      document.getElementById("barra-filtro-ativo").classList.add("hidden");
+      renderizarVitrines(produtos);
+    }
+
+    function abrirModalProduto(id) {
+      const prod = produtos.find(p => p.id === id);
+      if (!prod) return;
+      produtoAtual = prod;
+      qtdModal = 1;
+
+      document.getElementById("modal-categoria-badge").textContent = prod.categoriaLabel;
+      document.getElementById("modal-sku").textContent = `Cód: ${prod.sku}`;
+      document.getElementById("modal-titulo").textContent = prod.nome;
+      document.getElementById("modal-descricao").textContent = prod.descricaoCompleta;
+      document.getElementById("modal-preco-pix").textContent = formatarMoeda(prod.preco * 0.9);
+      document.getElementById("modal-preco-cartao").textContent = formatarMoeda(prod.preco);
+      document.getElementById("modal-parcelas").textContent = prod.parcelas || 2;
+      document.getElementById("modal-qtd").textContent = qtdModal;
+      document.getElementById("modal-personalizacao").value = "";
+      document.getElementById("modal-arquivo").value = "";
+      document.getElementById("modal-img-principal").src = prod.imagem;
+
+      const thumbs = prod.galeria || [prod.imagem];
+      document.getElementById("modal-thumbs").innerHTML = thumbs.map(url => `
+        <img src="${url}" onclick="document.getElementById('modal-img-principal').src='${url}'"
+             class="w-16 h-16 rounded-lg object-cover border border-gray-200 cursor-pointer hover:border-amo-pink shrink-0" />
+      `).join("");
+
+      document.getElementById("modal-produto").classList.remove("hidden");
+    }
+
+    function fecharModalProduto() {
+      document.getElementById("modal-produto").classList.add("hidden");
+    }
+
+    function alterarQtdModal(delta) {
+      qtdModal = Math.max(1, qtdModal + delta);
+      document.getElementById("modal-qtd").textContent = qtdModal;
+    }
+
+    function obterResumoPersonalizacao() {
+      const texto = document.getElementById("modal-personalizacao").value.trim();
+      const arquivo = document.getElementById("modal-arquivo").files[0];
+      const partes = [];
+      if (texto) partes.push(texto);
+      if (arquivo) partes.push(`[Arquivo selecionado: ${arquivo.name}]`);
+      return partes.join(" ") || "Personalização a combinar no WhatsApp";
+    }
+
+    function adicionarAoCarrinhoDoModal() {
+      if (!produtoAtual) return;
+      carrinho.push({
+        id: produtoAtual.id,
+        sku: produtoAtual.sku,
+        nome: produtoAtual.nome,
+        preco: produtoAtual.preco,
+        imagem: produtoAtual.imagem,
+        qtd: qtdModal,
+        personalizacao: obterResumoPersonalizacao()
+      });
+      atualizarCarrinhoUI();
+      fecharModalProduto();
+      abrirCarrinho();
+    }
+
+    function pedirDoModalWhatsApp() {
+      if (!produtoAtual) return;
+      const pers = obterResumoPersonalizacao();
+      const totalCartao = produtoAtual.preco * qtdModal;
+      const totalPix = totalCartao * 0.9;
+      const msg =
+        `Olá Si! Gostaria de pedir pelo site *Canecas da Si*:\n\n` +
+        `• *${qtdModal}x ${produtoAtual.nome}* (${produtoAtual.sku})\n` +
+        `• Personalização: ${pers}\n` +
+        `• Valor no PIX (10% OFF): ${formatarMoeda(totalPix)}\n` +
+        `• Valor no Cartão: ${formatarMoeda(totalCartao)}`;
+      window.open(`https://wa.me/${WHATSAPP_SI}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function abrirCarrinho() {
+      document.getElementById("drawer-carrinho").classList.remove("hidden");
+      document.getElementById("drawer-carrinho").classList.add("flex");
+    }
+
+    function fecharCarrinho() {
+      document.getElementById("drawer-carrinho").classList.add("hidden");
+      document.getElementById("drawer-carrinho").classList.remove("flex");
+    }
+
+    function removerItemCarrinho(index) {
+      carrinho.splice(index, 1);
+      atualizarCarrinhoUI();
+    }
+
+    function calcularFrete() {
+      const cepLimpo = (document.getElementById("input-cep").value || "").replace(/\D/g, "");
+      const el = document.getElementById("texto-frete");
+      el.classList.remove("hidden");
+      if (cepLimpo.length !== 8) {
+        el.textContent = "Digite um CEP válido com 8 dígitos.";
+        return;
+      }
+      valorFrete = 16.90;
+      el.textContent = `Frete estimado para ${document.getElementById("input-cep").value}: ${formatarMoeda(valorFrete)}`;
+      atualizarCarrinhoUI();
+    }
+
+    function atualizarCarrinhoUI() {
+      const totalQtd = carrinho.reduce((acc, i) => acc + i.qtd, 0);
+      const subtotal = carrinho.reduce((acc, i) => acc + i.preco * i.qtd, 0);
+      const totalCartao = subtotal + (carrinho.length ? valorFrete : 0);
+      const totalPix = subtotal * 0.9 + (carrinho.length ? valorFrete : 0);
+
+      document.getElementById("badge-carrinho").textContent = totalQtd;
+      document.getElementById("carrinho-qtd-topo").textContent = totalQtd;
+      document.getElementById("carrinho-total-cartao").textContent = formatarMoeda(totalCartao);
+      document.getElementById("carrinho-total-pix").textContent = formatarMoeda(totalPix);
+
+      const container = document.getElementById("carrinho-itens");
+      if (!carrinho.length) {
+        container.innerHTML = `<p class="text-xs text-gray-400 text-center py-10">Seu carrinho está vazio.</p>`;
+        return;
+      }
+
+      container.innerHTML = carrinho.map((item, idx) => `
+        <div class="flex gap-3 p-3 rounded-xl border border-gray-200 bg-gray-50/70">
+          <img src="${item.imagem}" alt="${item.nome}" class="w-14 h-14 rounded-lg object-cover shrink-0" />
+          <div class="flex-1 min-w-0 text-xs">
+            <p class="font-extrabold text-gray-900 truncate">${item.qtd}x ${item.nome}</p>
+            <p class="text-gray-500 mt-0.5 line-clamp-2">${item.personalizacao}</p>
+            <div class="flex items-center justify-between mt-1.5">
+              <span class="font-black text-green-600">${formatarMoeda(item.preco * item.qtd * 0.9)} PIX</span>
+              <button onclick="removerItemCarrinho(${idx})" class="text-red-500 font-bold hover:underline cursor-pointer">Remover</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function finalizarPedidoWhatsApp() {
+      if (!carrinho.length) return;
+      let texto = "Olá Si! Gostaria de fazer o seguinte pedido pelo site *Canecas da Si*:\n\n";
+      let subtotal = 0;
+
+      carrinho.forEach(item => {
+        const sub = item.preco * item.qtd;
+        subtotal += sub;
+        texto += `• *${item.qtd}x ${item.nome}* (${item.sku})\n`;
+        texto += `  Personalização: ${item.personalizacao}\n\n`;
+      });
+
+      const totalCartao = subtotal + valorFrete;
+      const totalPix = subtotal * 0.9 + valorFrete;
+      if (valorFrete > 0) texto += `*Frete:* ${formatarMoeda(valorFrete)}\n`;
+      texto += `*Total no PIX (10% OFF):* ${formatarMoeda(totalPix)}\n`;
+      texto += `*Total no Cartão:* ${formatarMoeda(totalCartao)}\n`;
+
+      window.open(`https://wa.me/${WHATSAPP_SI}?text=${encodeURIComponent(texto)}`, "_blank");
+    }
+
+    function renderizarAvaliacoesGerais() {
+      const box = document.getElementById("lista-avaliacoes-gerais");
+      if (!avaliacoesGerais.length) {
+        box.innerHTML = `<p class="col-span-full text-xs text-gray-400 text-center py-4">Nenhuma avaliação publicada ainda.</p>`;
+        return;
+      }
+      box.innerHTML = avaliacoesGerais.map(a => `
+        <div class="p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-2">
+          <p class="text-xs text-gray-600 italic leading-relaxed">"${a.texto}"</p>
+          <p class="font-extrabold text-xs text-gray-900">${a.autor}</p>
+        </div>
+      `).join("");
+    }
+
+    async function adicionarAvaliacaoGeral(e) {
+      e.preventDefault();
+      const autor = document.getElementById("rev-geral-autor").value.trim();
+      const nota = Number(document.getElementById("rev-geral-nota").value || 5);
+      const texto = document.getElementById("rev-geral-texto").value.trim();
+      if (!autor || !texto) return;
+
+      const nova = { autor, nota, texto };
+      avaliacoesGerais.unshift(nova);
+      renderizarAvaliacoesGerais();
+      e.target.reset();
+
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from("avaliacoes").insert([{ ...nova, aprovado: true }]);
+        if (error) console.warn("Erro ao salvar avaliação no Supabase:", error.message);
+      }
+    }
+
+    renderizarCategoriasUI();
+    renderizarVitrines();
+    renderizarAvaliacoesGerais();
+    atualizarCarrinhoUI();
+    sincronizarSessaoHeader();
+    carregarDadosSupabase();
+  </script>
+</body>
+</html>

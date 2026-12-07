@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Admin | Canecas da Si</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Nunito', 'sans-serif'] },
+          colors: {
+            amo: {
+              pink: '#e91e63',
+              pinkDark: '#c2185b',
+              purple: '#7b1fa2',
+              purpleDark: '#5e1480',
+              bg: '#f5f5f5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-amo-bg text-gray-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- TOPO -->
+  <header class="bg-amo-purple text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-white p-0.5 shadow-md ring-2 ring-pink-300/70 overflow-hidden shrink-0">
+          <img src="logo.webp" alt="Canecas da Si" class="w-full h-full object-cover rounded-full" />
+        </div>
+        <div class="leading-tight">
+          <span class="text-xl font-black tracking-tight block">
+            Admin • Canecas <span class="text-pink-200">da Si</span>
+          </span>
+          <span class="text-[10px] font-bold text-purple-200 uppercase tracking-widest">
+            Gestão de Categorias, Produtos e Preços
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 text-xs font-extrabold">
+        <button type="button" onclick="carregarTudo()"
+                class="bg-white/15 hover:bg-white/25 px-3.5 py-2 rounded-xl transition cursor-pointer">
+          ↻ Atualizar Dados
+        </button>
+        <a href="index.html"
+           class="bg-amo-pink hover:bg-amo-pinkDark px-4 py-2 rounded-xl transition">
+          Ver Loja ao Vivo
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- MENSAGEM DE STATUS -->
+    <div id="status-box" class="hidden rounded-xl px-4 py-3 text-xs font-extrabold border"></div>
+
+    <!-- RESUMO -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-2xs">
+        <p class="text-[11px] font-extrabold uppercase text-gray-400">Categorias Cadastradas</p>
+        <p id="stat-categorias" class="text-2xl font-black text-amo-purple mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-2xs">
+        <p class="text-[11px] font-extrabold uppercase text-gray-400">Produtos / Canecas</p>
+        <p id="stat-produtos" class="text-2xl font-black text-amo-pink mt-1">0</p>
+      </div>
+      <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-2xs">
+        <p class="text-[11px] font-extrabold uppercase text-gray-400">Avaliações de Clientes</p>
+        <p id="stat-avaliacoes" class="text-2xl font-black text-gray-900 mt-1">0</p>
+      </div>
+    </div>
+
+    <!-- ABAS PRINCIPAIS -->
+    <div class="flex flex-wrap gap-2">
+      <button type="button" id="aba-btn-produtos" onclick="trocarAba('produtos')"
+              class="px-5 py-2.5 rounded-xl text-xs font-black bg-amo-pink text-white shadow-2xs cursor-pointer">
+        ☕ Produtos & Preços
+      </button>
+      <button type="button" id="aba-btn-categorias" onclick="trocarAba('categorias')"
+              class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 cursor-pointer">
+        🏷️ Categorias
+      </button>
+      <button type="button" id="aba-btn-avaliacoes" onclick="trocarAba('avaliacoes')"
+              class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 cursor-pointer">
+        ⭐ Avaliações
+      </button>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- ABA 1: PRODUTOS E PREÇOS -->
+    <!-- ========================================================= -->
+    <section id="sec-aba-produtos" class="space-y-6">
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-2xs p-6">
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <div>
+            <h1 id="titulo-form-produto" class="text-xl font-black text-gray-900">Cadastrar Nova Caneca</h1>
+            <p class="text-xs text-gray-500">Preencha os dados, preço real e escolha a foto para enviar automaticamente ao bucket <strong>canecas</strong>.</p>
+          </div>
+          <button type="button" onclick="limparFormProduto()"
+                  class="text-xs font-extrabold text-gray-600 hover:text-gray-900 bg-gray-100 px-3.5 py-2 rounded-xl cursor-pointer">
+            + Novo Cadastro
+          </button>
+        </div>
+
+        <form id="form-produto" onsubmit="salvarProduto(event)" class="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
+          <input id="prod-id" type="hidden" />
+
+          <div class="md:col-span-3">
+            <label class="block font-extrabold text-gray-700 mb-1">SKU / Código *</label>
+            <input id="prod-sku" type="text" required placeholder="Ex: SI-5501"
+                   class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 outline-none focus:border-amo-purple" />
+          </div>
+
+          <div class="md:col-span-5">
+            <label class="block font-extrabold text-gray-700 mb-1">Nome da Caneca *</label>
+            <input id="prod-nome" type="text" required placeholder="Ex: Caneca Mágica Casal Personalizada"
+                   class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 outline-none focus:border-amo-purple" />
+          </div>
+
+          <div class="md:col-span-4">
+            <label class="block font-extrabold text-gray-700 mb-1">Categoria *</label>
+            <select id="prod-categoria" required
+                    class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 bg-white outline-none focus:border-amo-purple"></select>
+          </div>
+
+          <div class="md:col-span-3">
+            <label class="block font-extrabold text-gray-700 mb-1">Seção na Vitrine *</label>
+            <select id="prod-secao"
+                    class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 bg-white outline-none focus:border-amo-purple">
+              <option value="mais-vendidos">Mais Vendidos</option>
+              <option value="destaques">Destaques & Presentes</option>
+              <option value="spotify">Caneca com Música Spotify</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-3">
+            <label class="block font-extrabold text-gray-700 mb-1">Preço Normal (R$) *</label>
+            <input id="prod-preco" type="number" step="0.01" min="0" required placeholder="44.90"
+                   class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 outline-none focus:border-amo-purple" />
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block font-extrabold text-gray-700 mb-1">Parcelas s/ juros</label>
+            <input id="prod-parcelas" type="number" min="1" max="12" value="2"
+                   class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 outline-none focus:border-amo-purple" />
+          </div>
+
+          <div class="md:col-span-4 flex items-end pb-1">
+            <label class="inline-flex items-center gap-2 font-extrabold text-gray-700 cursor-pointer">
+              <input id="prod-ativo" type="checkbox" checked class="w-4 h-4 accent-amo-purple rounded" />
+              <span>Produto ativo na loja</span>
+            </label>
+          </div>
+
+          <div class="md:col-span-6">
+            <label class="block font-extrabold text-gray-700 mb-1">Enviar Foto para o Bucket "canecas"</label>
+            <input id="prod-arquivo" type="file" accept="image/*"
+                   class="block w-full text-xs text-gray-500 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-extrabold file:bg-purple-50 file:text-amo-purple hover:file:bg-purple-100 cursor-pointer" />
+          </div>
+
+          <div class="md:col-span-6">
+            <label class="block font-extrabold text-gray-700 mb-1">URL da Imagem (puxada automaticamente ao carregar a foto)</label>
+            <input id="prod-imagem-url" type="url" required placeholder="https://..."
+                   class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 outline-none focus:border-amo-purple" />
+          </div>
+
+          <div class="md:col-span-12">
+            <label class="block font-extrabold text-gray-700 mb-1">Descrição Completa</label>
+            <textarea id="prod-descricao" rows="2" placeholder="Detalhes da caneca, material, capacidade e personalização..."
+                      class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 outline-none focus:border-amo-purple"></textarea>
+          </div>
+
+          <div class="md:col-span-12 flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div class="flex items-center gap-3">
+              <img id="prod-preview-img" src="logo.webp" alt="Preview"
+                   class="w-12 h-12 rounded-xl object-cover border border-gray-200 bg-gray-50" />
+              <span class="text-[11px] text-gray-500 font-semibold">Prévia da foto principal</span>
+            </div>
+
+            <button type="submit" id="btn-salvar-produto"
+                    class="bg-green-600 hover:bg-green-700 text-white font-black text-sm px-6 py-3 rounded-xl shadow-md transition cursor-pointer">
+              Salvar Caneca no Banco
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- LISTA DE PRODUTOS -->
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-2xs p-6">
+        <h2 class="text-lg font-black text-gray-900 mb-4">Canecas Cadastradas</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-gray-200 text-gray-500 uppercase text-[11px]">
+                <th class="py-2.5 pr-3">Foto</th>
+                <th class="py-2.5 px-3">SKU / Produto</th>
+                <th class="py-2.5 px-3">Categoria</th>
+                <th class="py-2.5 px-3">Seção</th>
+                <th class="py-2.5 px-3">Preço / PIX</th>
+                <th class="py-2.5 px-3">Status</th>
+                <th class="py-2.5 pl-3 text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-produtos" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ABA 2: CATEGORIAS -->
+    <!-- ========================================================= -->
+    <section id="sec-aba-categorias" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-2xs p-6">
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 id="titulo-form-categoria" class="text-xl font-black text-gray-900">Nova Categoria</h2>
+            <p class="text-xs text-gray-500">Crie ou edite as categorias exibidas na loja e no menu.</p>
+          </div>
+          <button type="button" onclick="limparFormCategoria()"
+                  class="text-xs font-extrabold text-gray-600 hover:text-gray-900 bg-gray-100 px-3.5 py-2 rounded-xl cursor-pointer">
+            + Nova Categoria
+          </button>
+        </div>
+
+        <form id="form-categoria" onsubmit="salvarCategoria(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-4 text-xs items-end">
+          <input id="cat-id" type="hidden" />
+
+          <div class="sm:col-span-4">
+            <label class="block font-extrabold text-gray-700 mb-1">Nome da Categoria *</label>
+            <input id="cat-nome" type="text" required oninput="autoSlugCategoria()" placeholder="Ex: Canecas Dia das Mães"
+                   class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 outline-none focus:border-amo-purple" />
+          </div>
+
+          <div class="sm:col-span-4">
+            <label class="block font-extrabold text-gray-700 mb-1">Slug (identificador URL) *</label>
+            <input id="cat-slug" type="text" required placeholder="ex: dia-das-maes"
+                   class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 outline-none focus:border-amo-purple" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block font-extrabold text-gray-700 mb-1">Ordem</label>
+            <input id="cat-ordem" type="number" value="1"
+                   class="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 outline-none focus:border-amo-purple" />
+          </div>
+
+          <div class="sm:col-span-2 flex items-center gap-2 pb-2.5">
+            <input id="cat-ativo" type="checkbox" checked class="w-4 h-4 accent-amo-purple rounded" />
+            <label for="cat-ativo" class="font-extrabold text-gray-700 cursor-pointer">Ativa</label>
+          </div>
+
+          <div class="sm:col-span-12 flex justify-end pt-1">
+            <button type="submit"
+                    class="bg-amo-purple hover:bg-amo-purpleDark text-white font-black text-xs px-6 py-3 rounded-xl shadow-md transition cursor-pointer">
+              Salvar Categoria
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-2xs p-6">
+        <h3 class="text-lg font-black text-gray-900 mb-4">Categorias Cadastradas</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-gray-200 text-gray-500 uppercase text-[11px]">
+                <th class="py-2.5 pr-3">Ordem</th>
+                <th class="py-2.5 px-3">Nome</th>
+                <th class="py-2.5 px-3">Slug</th>
+                <th class="py-2.5 px-3">Status</th>
+                <th class="py-2.5 pl-3 text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-categorias" class="divide-y divide-gray-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ABA 3: AVALIAÇÕES -->
+    <!-- ========================================================= -->
+    <section id="sec-aba-avaliacoes" class="hidden bg-white rounded-2xl border border-gray-200 shadow-2xs p-6">
+      <h2 class="text-xl font-black text-gray-900 mb-4">Avaliações de Clientes</h2>
+      <div id="lista-admin-avaliacoes" class="space-y-3 text-xs"></div>
+    </section>
+
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://scsezqrzbgzkydtjpstp.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_-HPvmX8xsVY578T2kmpMew_xUXZdxgA";
+    const BUCKET_NAME = "canecas";
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let categorias = [];
+    let produtos = [];
+    let avaliacoes = [];
+    let uploadEmAndamento = false;
+
+    function formatarMoeda(v) {
+      return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function mostrarStatus(msg, tipo = "sucesso") {
+      const el = document.getElementById("status-box");
+      el.className = "rounded-xl px-4 py-3 text-xs font-extrabold border ";
+      if (tipo === "erro") {
+        el.className += "bg-red-50 text-red-700 border-red-200";
+      } else {
+        el.className += "bg-green-50 text-green-700 border-green-200";
+      }
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function trocarAba(aba) {
+      ["produtos", "categorias", "avaliacoes"].forEach(nome => {
+        document.getElementById(`sec-aba-${nome}`).classList.toggle("hidden", nome !== aba);
+        const btn = document.getElementById(`aba-btn-${nome}`);
+        btn.className = nome === aba
+          ? "px-5 py-2.5 rounded-xl text-xs font-black bg-amo-pink text-white shadow-2xs cursor-pointer"
+          : "px-5 py-2.5 rounded-xl text-xs font-extrabold bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 cursor-pointer";
+      });
+    }
+
+    function slugify(texto) {
+      return (texto || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    }
+
+    function autoSlugCategoria() {
+      const id = document.getElementById("cat-id").value;
+      if (!id) {
+        document.getElementById("cat-slug").value = slugify(document.getElementById("cat-nome").value);
+      }
+    }
+
+    function atualizarSelectCategorias() {
+      const sel = document.getElementById("prod-categoria");
+      const atual = sel.value;
+      sel.innerHTML = categorias.map(c => `<option value="${c.slug}">${c.nome}</option>`).join("");
+      if (atual && categorias.some(c => c.slug === atual)) sel.value = atual;
+    }
+
+    function renderizarCategorias() {
+      document.getElementById("stat-categorias").textContent = categorias.length;
+      atualizarSelectCategorias();
+
+      const tbody = document.getElementById("tabela-categorias");
+      tbody.innerHTML = categorias.map(c => `
+        <tr>
+          <td class="py-3 pr-3 font-black text-gray-700">${c.ordem ?? 0}</td>
+          <td class="py-3 px-3 font-extrabold text-gray-900">${c.nome}</td>
+          <td class="py-3 px-3 font-mono text-gray-500">${c.slug}</td>
+          <td class="py-3 px-3">
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${c.ativo ? "bg-green-100 text-green-700" : "bg-gray-200 text-gray-600"}">
+              ${c.ativo ? "Ativa" : "Inativa"}
+            </span>
+          </td>
+          <td class="py-3 pl-3 text-right space-x-2 whitespace-nowrap">
+            <button type="button" onclick="editarCategoria(${c.id})"
+                    class="px-3 py-1.5 rounded-lg bg-purple-50 text-amo-purple font-extrabold hover:bg-purple-100 cursor-pointer">
+              Editar
+            </button>
+            <button type="button" onclick="excluirCategoria(${c.id})"
+                    class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 font-extrabold hover:bg-red-100 cursor-pointer">
+              Excluir
+            </button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" class="py-6 text-center text-gray-400">Nenhuma categoria cadastrada.</td></tr>`;
+    }
+
+    function limparFormCategoria() {
+      document.getElementById("cat-id").value = "";
+      document.getElementById("cat-nome").value = "";
+      document.getElementById("cat-slug").value = "";
+      document.getElementById("cat-ordem").value = categorias.length + 1;
+      document.getElementById("cat-ativo").checked = true;
+      document.getElementById("titulo-form-categoria").textContent = "Nova Categoria";
+    }
+
+    function editarCategoria(id) {
+      const cat = categorias.find(c => c.id === id);
+      if (!cat) return;
+      document.getElementById("cat-id").value = cat.id;
+      document.getElementById("cat-nome").value = cat.nome;
+      document.getElementById("cat-slug").value = cat.slug;
+      document.getElementById("cat-ordem").value = cat.ordem ?? 0;
+      document.getElementById("cat-ativo").checked = Boolean(cat.ativo);
+      document.getElementById("titulo-form-categoria").textContent = `Editando Categoria: ${cat.nome}`;
+      trocarAba("categorias");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function salvarCategoria(e) {
+      e.preventDefault();
+      const id = document.getElementById("cat-id").value;
+      const payload = {
+        nome: document.getElementById("cat-nome").value.trim(),
+        slug: slugify(document.getElementById("cat-slug").value),
+        ordem: Number(document.getElementById("cat-ordem").value || 0),
+        ativo: document.getElementById("cat-ativo").checked
+      };
+
+      const query = id
+        ? supabaseClient.from("categorias").update(payload).eq("id", id)
+        : supabaseClient.from("categorias").insert([payload]);
+
+      const { error } = await query;
+      if (error) {
+        mostrarStatus("Erro ao salvar categoria: " + error.message, "erro");
+        return;
+      }
+
+      limparFormCategoria();
+      await carregarTudo();
+      mostrarStatus("Categoria salva com sucesso!");
+    }
+
+    async function excluirCategoria(id) {
+      if (!confirm("Deseja realmente excluir esta categoria?")) return;
+      const { error } = await supabaseClient.from("categorias").delete().eq("id", id);
+      if (error) {
+        mostrarStatus("Não foi possível excluir (verifique se há produtos usando ela): " + error.message, "erro");
+        return;
+      }
+      await carregarTudo();
+      mostrarStatus("Categoria excluída.");
+    }
+
+    function renderizarProdutos() {
+      document.getElementById("stat-produtos").textContent = produtos.length;
+      const tbody = document.getElementById("tabela-produtos");
+
+      tbody.innerHTML = produtos.map(p => {
+        const catObj = categorias.find(c => c.slug === p.categoria_slug);
+        const precoPix = Number(p.preco || 0) * 0.9;
+        return `
+          <tr>
+            <td class="py-2.5 pr-3">
+              <img src="${p.imagem_url}" alt="${p.nome}" class="w-12 h-12 rounded-lg object-cover border border-gray-200 bg-gray-50" />
+            </td>
+            <td class="py-2.5 px-3">
+              <span class="text-[10px] font-mono font-bold text-gray-400 block">${p.sku}</span>
+              <span class="font-extrabold text-gray-900">${p.nome}</span>
+            </td>
+            <td class="py-2.5 px-3 font-bold text-gray-700">${catObj ? catObj.nome : p.categoria_slug}</td>
+            <td class="py-2.5 px-3 text-gray-600">${p.secao}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <span class="font-black text-green-600 block">${formatarMoeda(precoPix)} PIX</span>
+              <span class="text-[11px] text-gray-500">${formatarMoeda(p.preco)}</span>
+            </td>
+            <td class="py-2.5 px-3">
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${p.ativo ? "bg-green-100 text-green-700" : "bg-gray-200 text-gray-600"}">
+                ${p.ativo ? "Ativo" : "Inativo"}
+              </span>
+            </td>
+            <td class="py-2.5 pl-3 text-right space-x-2 whitespace-nowrap">
+              <button type="button" onclick="editarProduto(${p.id})"
+                      class="px-3 py-1.5 rounded-lg bg-purple-50 text-amo-purple font-extrabold hover:bg-purple-100 cursor-pointer">
+                Editar
+              </button>
+              <button type="button" onclick="excluirProduto(${p.id})"
+                      class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 font-extrabold hover:bg-red-100 cursor-pointer">
+                Excluir
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="7" class="py-6 text-center text-gray-400">Nenhum produto cadastrado.</td></tr>`;
+    }
+
+    function limparFormProduto() {
+      document.getElementById("prod-id").value = "";
+      document.getElementById("prod-sku").value = `SI-${Math.floor(1000 + Math.random() * 9000)}`;
+      document.getElementById("prod-nome").value = "";
+      if (categorias.length) document.getElementById("prod-categoria").value = categorias[0].slug;
+      document.getElementById("prod-secao").value = "mais-vendidos";
+      document.getElementById("prod-preco").value = "";
+      document.getElementById("prod-parcelas").value = "2";
+      document.getElementById("prod-ativo").checked = true;
+      document.getElementById("prod-arquivo").value = "";
+      document.getElementById("prod-imagem-url").value = "";
+      document.getElementById("prod-imagem-url").placeholder = "https://...";
+      document.getElementById("prod-descricao").value = "";
+      document.getElementById("prod-preview-img").src = "logo.webp";
+      document.getElementById("titulo-form-produto").textContent = "Cadastrar Nova Caneca";
+    }
+
+    function editarProduto(id) {
+      const prod = produtos.find(p => p.id === id);
+      if (!prod) return;
+      document.getElementById("prod-id").value = prod.id;
+      document.getElementById("prod-sku").value = prod.sku;
+      document.getElementById("prod-nome").value = prod.nome;
+      document.getElementById("prod-categoria").value = prod.categoria_slug;
+      document.getElementById("prod-secao").value = prod.secao || "mais-vendidos";
+      document.getElementById("prod-preco").value = prod.preco;
+      document.getElementById("prod-parcelas").value = prod.parcelas || 2;
+      document.getElementById("prod-ativo").checked = Boolean(prod.ativo);
+      document.getElementById("prod-arquivo").value = "";
+      document.getElementById("prod-imagem-url").value = prod.imagem_url || "";
+      document.getElementById("prod-descricao").value = prod.descricao || "";
+      document.getElementById("prod-preview-img").src = prod.imagem_url || "logo.webp";
+      document.getElementById("titulo-form-produto").textContent = `Editando: ${prod.nome}`;
+      trocarAba("produtos");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function enviarFotoBucket(arquivo) {
+      const ext = (arquivo.name.split(".").pop() || "png").toLowerCase();
+      const nomeLimpo = arquivo.name
+        .replace(/\.[^/.]+$/, "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "caneca";
+
+      const caminho = `produtos/${Date.now()}-${nomeLimpo}.${ext}`;
+
+      const { error: upErr } = await supabaseClient.storage
+        .from(BUCKET_NAME)
+        .upload(caminho, arquivo, { cacheControl: "3600", upsert: false });
+
+      if (upErr) throw upErr;
+
+      const { data } = supabaseClient.storage.from(BUCKET_NAME).getPublicUrl(caminho);
+      return data.publicUrl;
+    }
+
+    async function salvarProduto(e) {
+      e.preventDefault();
+      if (uploadEmAndamento) {
+        mostrarStatus("Aguarde o envio da foto para o bucket terminar.", "erro");
+        return;
+      }
+
+      const btn = document.getElementById("btn-salvar-produto");
+      btn.disabled = true;
+      btn.textContent = "Salvando...";
+
+      try {
+        let imagemUrl = document.getElementById("prod-imagem-url").value.trim();
+        const arquivo = document.getElementById("prod-arquivo").files[0];
+
+        if (arquivo && !imagemUrl.includes(`/storage/v1/object/public/${BUCKET_NAME}/`)) {
+          imagemUrl = await enviarFotoBucket(arquivo);
+          document.getElementById("prod-imagem-url").value = imagemUrl;
+          document.getElementById("prod-preview-img").src = imagemUrl;
+        }
+
+        const id = document.getElementById("prod-id").value;
+        const payload = {
+          sku: document.getElementById("prod-sku").value.trim(),
+          nome: document.getElementById("prod-nome").value.trim(),
+          categoria_slug: document.getElementById("prod-categoria").value,
+          secao: document.getElementById("prod-secao").value,
+          preco: Number(document.getElementById("prod-preco").value || 0),
+          parcelas: Number(document.getElementById("prod-parcelas").value || 2),
+          descricao: document.getElementById("prod-descricao").value.trim(),
+          imagem_url: imagemUrl,
+          galeria: [imagemUrl],
+          ativo: document.getElementById("prod-ativo").checked
+        };
+
+        const query = id
+          ? supabaseClient.from("produtos").update(payload).eq("id", id)
+          : supabaseClient.from("produtos").insert([payload]);
+
+        const { error } = await query;
+        if (error) throw error;
+
+        limparFormProduto();
+        await carregarTudo();
+        mostrarStatus("Caneca salva no banco com sucesso!");
+      } catch (err) {
+        mostrarStatus("Erro ao salvar caneca: " + err.message, "erro");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Salvar Caneca no Banco";
+      }
+    }
+
+    async function excluirProduto(id) {
+      if (!confirm("Deseja realmente excluir esta caneca?")) return;
+      const { error } = await supabaseClient.from("produtos").delete().eq("id", id);
+      if (error) {
+        mostrarStatus("Erro ao excluir caneca: " + error.message, "erro");
+        return;
+      }
+      await carregarTudo();
+      mostrarStatus("Caneca excluída.");
+    }
+
+    function renderizarAvaliacoes() {
+      document.getElementById("stat-avaliacoes").textContent = avaliacoes.length;
+      const box = document.getElementById("lista-admin-avaliacoes");
+      box.innerHTML = avaliacoes.map(a => `
+        <div class="p-4 rounded-xl bg-gray-50 border border-gray-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-1 max-w-2xl">
+            <p class="font-extrabold text-gray-900">${a.autor} • ${"★".repeat(Number(a.nota || 5))}</p>
+            <p class="text-gray-600">"${a.texto}"</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="alternarAprovacaoAvaliacao(${a.id}, ${!a.aprovado})"
+                    class="px-3 py-1.5 rounded-lg font-extrabold cursor-pointer ${a.aprovado ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-800"}">
+              ${a.aprovado ? "Aprovada (visível)" : "Oculta"}
+            </button>
+            <button type="button" onclick="excluirAvaliacao(${a.id})"
+                    class="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 font-extrabold hover:bg-red-100 cursor-pointer">
+              Excluir
+            </button>
+          </div>
+        </div>
+      `).join("") || `<p class="text-gray-400 text-center py-6">Nenhuma avaliação cadastrada.</p>`;
+    }
+
+    async function alternarAprovacaoAvaliacao(id, novoStatus) {
+      const { error } = await supabaseClient.from("avaliacoes").update({ aprovado: novoStatus }).eq("id", id);
+      if (error) {
+        mostrarStatus("Erro ao atualizar avaliação: " + error.message, "erro");
+        return;
+      }
+      await carregarTudo();
+      mostrarStatus("Status da avaliação atualizado.");
+    }
+
+    async function excluirAvaliacao(id) {
+      if (!confirm("Excluir esta avaliação?")) return;
+      const { error } = await supabaseClient.from("avaliacoes").delete().eq("id", id);
+      if (error) {
+        mostrarStatus("Erro ao excluir avaliação: " + error.message, "erro");
+        return;
+      }
+      await carregarTudo();
+      mostrarStatus("Avaliação excluída.");
+    }
+
+    async function carregarTudo() {
+      const [catsRes, prodsRes, avsRes] = await Promise.all([
+        supabaseClient.from("categorias").select("*").order("ordem", { ascending: true }),
+        supabaseClient.from("produtos").select("*").order("id", { ascending: false }),
+        supabaseClient.from("avaliacoes").select("*").order("id", { ascending: false })
+      ]);
+
+      if (!catsRes.error) categorias = catsRes.data || [];
+      if (!prodsRes.error) produtos = prodsRes.data || [];
+      if (!avsRes.error) avaliacoes = avsRes.data || [];
+
+      renderizarCategorias();
+      renderizarProdutos();
+      renderizarAvaliacoes();
+    }
+
+    document.getElementById("prod-arquivo").addEventListener("change", async (e) => {
+      const arq = e.target.files[0];
+      if (!arq) return;
+
+      const previewEl = document.getElementById("prod-preview-img");
+      const urlInput = document.getElementById("prod-imagem-url");
+
+      previewEl.src = URL.createObjectURL(arq);
+      urlInput.placeholder = "Enviando foto para o bucket canecas...";
+      uploadEmAndamento = true;
+
+      try {
+        const publicUrl = await enviarFotoBucket(arq);
+        urlInput.value = publicUrl;
+        previewEl.src = publicUrl;
+        mostrarStatus("Foto salva no bucket 'canecas' e URL puxada automaticamente!");
+      } catch (err) {
+        urlInput.placeholder = "https://...";
+        mostrarStatus("Erro ao enviar foto para o bucket: " + err.message, "erro");
+      } finally {
+        uploadEmAndamento = false;
+      }
+    });
+
+    document.getElementById("prod-imagem-url").addEventListener("input", (e) => {
+      const url = e.target.value.trim();
+      if (url) document.getElementById("prod-preview-img").src = url;
+    });
+
+    limparFormCategoria();
+    limparFormProduto();
+    carregarTudo();
+  </script>
+</body>
+</html>
